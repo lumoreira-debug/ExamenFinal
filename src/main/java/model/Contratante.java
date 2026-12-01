@@ -23,7 +23,7 @@ public class Contratante {
     }
 
     public void setCodigo(String codigo) {
-        if (codigo == null || !codigo.matches("")){
+        if (codigo == null || codigo.length() !=8){
             throw new IllegalArgumentException("El codigo no puede ser vacio");
         }
         this.codigo = codigo;
