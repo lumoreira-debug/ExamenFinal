@@ -2,29 +2,32 @@ package model;
 
 public abstract class OrdenLimpieza {
 
-    private final String codigo;
+    private  String codigo;
     private String descripcion;
     private int cantidadVisitas;
     private String estado;
     private Contratante contratante;
 
-    public OrdenLimpieza() {
+
+    public OrdenLimpieza(String codigo,
+                         String descripcion,
+                         int cantidadVisitas,
+                         String estado,
+                         Contratante contratante) {
+        this.codigo = codigo;
+        this.descripcion = descripcion;
+        this.cantidadVisitas = cantidadVisitas;
+        this.estado = "Pendiente";
+        this.contratante = contratante;
+    }
+
+    public OrdenLimpieza(String codigo, String descripcion, int cantidadVisitas, Contratante contratante) {
         this.codigo="No info";
         this.descripcion="No info";
         this.cantidadVisitas=0;
         this.estado="No info";
+        this.contratante= new Contratante();
     }
-
-    public OrdenLimpieza(String codigo, String descripcion, int cantidadVisitas, String estado, Contratante contratante) {
-        this.codigo = codigo;
-        this.descripcion = descripcion;
-        this.cantidadVisitas = cantidadVisitas;
-        this.estado = estado;
-        this.contratante = contratante;
-
-        if (codigo == null || codigo.length() !=8 );
-    }
-
 
     public String getCodigo() {
         return codigo;
@@ -41,7 +44,7 @@ public abstract class OrdenLimpieza {
         this.descripcion = descripcion;
     }
 
-    public int cantidadVisitas() {
+    public int getCantidadVisitas() {
         return cantidadVisitas;
     }
 
