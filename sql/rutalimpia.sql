@@ -1,45 +1,26 @@
 CREATE DATABASE IF NOT EXISTS rutalimpia
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE USER IF NOT EXISTS 'alumno_java_rutalimpia'@'localhost'
-    IDENTIFIED BY 'duoc2026';
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON rutalimpia.*
-    TO 'alumno_java_rutalimpia'@'localhost';
-
-SHOW GRANTS FOR 'alumno_java_rutalimpia'@'localhost';
-
-
--- RutaLimpia DATABASE
-
-CREATE DATABASE IF NOT EXISTS rutalimpia
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
 USE rutalimpia;
 
-
 -- TABLA CONTRATANTE
-
 CREATE TABLE IF NOT EXISTS contratante (
     codigo VARCHAR(8) PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     correo VARCHAR(254) NOT NULL,
 
     CONSTRAINT chk_contratante_codigo
-        CHECK (REGEXP_LIKE(codigo, '^ENT-[0-9]{4}$', 'c')),
+        CHECK (LENGTH(codigo) = 8),
 
     CONSTRAINT chk_nombre
-        CHECK (CHAR_LENGTH(TRIM(nombre)) > 0),
+        CHECK (LENGTH(nombre) > 0),
 
     CONSTRAINT chk_correo
-        CHECK (correo REGEXP '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')
+        CHECK (LENGTH(correo) > 0)
 
 ) ENGINE=InnoDB;
 
-
 -- TABLA ORDEN_LIMPIEZA
-
 CREATE TABLE IF NOT EXISTS orden_limpieza (
     codigo VARCHAR(8) PRIMARY KEY,
     descripcion VARCHAR(500) NOT NULL,
@@ -49,10 +30,10 @@ CREATE TABLE IF NOT EXISTS orden_limpieza (
     contratante_codigo VARCHAR(8) NOT NULL,
 
     CONSTRAINT chk_orden_codigo
-        CHECK (REGEXP_LIKE(codigo, '^LIM-[0-9]{4}$', 'c')),
+        CHECK (LENGTH(codigo) = 8),
 
     CONSTRAINT chk_descripcion
-        CHECK (CHAR_LENGTH(TRIM(descripcion)) > 0),
+        CHECK (LENGTH(descripcion) > 0),
 
     CONSTRAINT chk_cantidad_visitas
         CHECK (cantidad_visitas BETWEEN 1 AND 100),
@@ -66,13 +47,10 @@ CREATE TABLE IF NOT EXISTS orden_limpieza (
     CONSTRAINT fk_orden_contratante
         FOREIGN KEY (contratante_codigo)
         REFERENCES contratante(codigo)
-        ON DELETE RESTRICT
 
 ) ENGINE=InnoDB;
 
-
 -- TABLA LIMPIEZA_VIDRIOS
-
 CREATE TABLE IF NOT EXISTS limpieza_vidrios (
     codigo VARCHAR(8) PRIMARY KEY,
     metros_cuadrados NUMERIC(6,2) NOT NULL,
@@ -87,13 +65,10 @@ CREATE TABLE IF NOT EXISTS limpieza_vidrios (
     CONSTRAINT fk_vidrios_orden
         FOREIGN KEY (codigo)
         REFERENCES orden_limpieza(codigo)
-        ON DELETE CASCADE
 
 ) ENGINE=InnoDB;
 
-
 -- TABLA LIMPIEZA_TAPICES
-
 CREATE TABLE IF NOT EXISTS limpieza_tapices (
     codigo VARCHAR(8) PRIMARY KEY,
     material VARCHAR(30) NOT NULL,
@@ -108,30 +83,21 @@ CREATE TABLE IF NOT EXISTS limpieza_tapices (
     CONSTRAINT fk_tapices_orden
         FOREIGN KEY (codigo)
         REFERENCES orden_limpieza(codigo)
-        ON DELETE CASCADE
 
 ) ENGINE=InnoDB;
 
 
--- COMPROBAR TABLAS CREADAS
-
-SHOW TABLES;
-
--- REGISTROS DE PRUEBA
-
-START TRANSACTION;
-
---- TESTING
-
-START TRANSACTION;
+-- CONTRATANTES
 
 INSERT INTO contratante (codigo, nombre, correo)
 VALUES
     ('ENT-0001', 'Camila Torres', 'camila@ejemplo.cl'),
     ('ENT-0002', 'Diego Morales', 'diego@ejemplo.cl'),
     ('ENT-0003', 'Valentina Soto', 'valentina@ejemplo.cl');
-    
-    
+
+
+-- ORDENES
+
 INSERT INTO orden_limpieza
     (codigo, descripcion, cantidad_visitas,
      estado, tipo, contratante_codigo)
@@ -153,8 +119,10 @@ VALUES
 
     ('LIM-0006', 'Limpieza de sofa', 2,
      'Pendiente', 'Tapices', 'ENT-0002');
-     
-     
+
+
+-- VIDRIOS
+
 INSERT INTO limpieza_vidrios
     (codigo, metros_cuadrados, acceso)
 VALUES
@@ -163,6 +131,8 @@ VALUES
     ('LIM-0005', 25, 'normal');
 
 
+-- TAPICES
+
 INSERT INTO limpieza_tapices
     (codigo, material, tratamiento)
 VALUES
@@ -170,23 +140,8 @@ VALUES
     ('LIM-0004', 'tela', 'normal'),
     ('LIM-0006', 'tela', 'profundo');
 
-COMMIT;
-
 
 SELECT * FROM contratante;
-
 SELECT * FROM orden_limpieza;
-
 SELECT * FROM limpieza_vidrios;
-
 SELECT * FROM limpieza_tapices;
-
-
-SELECT
-    c.codigo,
-    c.nombre,
-    COUNT(o.codigo) AS total_solicitudes
-FROM contratante c
-LEFT JOIN orden_limpieza o
-    ON c.codigo = o.contratante_codigo
-GROUP BY c.codigo, c.nombre;
