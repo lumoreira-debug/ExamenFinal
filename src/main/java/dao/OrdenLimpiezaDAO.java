@@ -9,5 +9,5 @@ public interface OrdenLimpiezaDAO{
     List<OrdenLimpieza> listar();
     void guardar (OrdenLimpieza item);
     void actualizar (OrdenLimpieza item);
-    void elimiar (String codigo);
+    void eliminar (String codigo);
 }

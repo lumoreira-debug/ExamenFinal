@@ -8,5 +8,5 @@ public interface ContratanteDao {
     List<Contratante> listar();
     void guardar (Contratante item);
     void actualizar (Contratante item);
-    void elimiar (String codigo);
+    void eliminar (String codigo);
 }
