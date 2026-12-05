@@ -2,7 +2,7 @@ package model;
 
 public abstract class OrdenLimpieza {
 
-    private  String codigo;
+    private final String codigo;
     private String descripcion;
     private int cantidadVisitas;
     private String estado;
@@ -22,11 +22,7 @@ public abstract class OrdenLimpieza {
     }
 
     public OrdenLimpieza(String codigo, String descripcion, int cantidadVisitas, Contratante contratante) {
-        this.codigo="No info";
-        this.descripcion="No info";
-        this.cantidadVisitas=0;
-        this.estado="No info";
-        this.contratante= new Contratante();
+        this("No info", "No info", 0, "No info", new Contratante());
     }
 
     public String getCodigo() {
@@ -83,4 +79,9 @@ public abstract class OrdenLimpieza {
     }
 
     public abstract double calcularValor();
+    public abstract String getTipo();
+    public abstract double getMetrosCuadrados();
+    public abstract String getAcceso();
+    public abstract String getMaterial();
+    public abstract String getTratamiento();
 }
