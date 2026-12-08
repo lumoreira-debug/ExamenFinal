@@ -117,3 +117,46 @@
 .btn-eliminar:hover {
     -fx-background-color: #FECACA;
 }
+
+.formulario-scroll {
+    -fx-background-color: #F0F9FA;
+    -fx-border-color: transparent;
+}
+
+.formulario-scroll > .viewport {
+    -fx-background-color: #F0F9FA;
+}
+
+.combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 6px;
+    -fx-border-color: #CBDDE2;
+    -fx-border-radius: 6px;
+    -fx-padding: 5px;
+}
+
+.combo-box:focused {
+    -fx-border-color: #0891B2;
+}
+
+.panel-servicio {
+    -fx-background-color: #E0F2F4;
+    -fx-background-radius: 8px;
+    -fx-border-color: #CBDDE2;
+    -fx-border-radius: 8px;
+    -fx-padding: 15px;
+}
+
+.titulo-servicio {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #164E63;
+}
+
+.estado-inicial {
+    -fx-background-color: #DCEFEA;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #166534;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 12px;
+}

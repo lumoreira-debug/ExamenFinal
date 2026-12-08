@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="680.0" prefWidth="750.0" stylesheets="@../css/estilos.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+    <top>
+        <VBox spacing="5.0" styleClass="encabezado">
+            <Label text="Nueva solicitud" styleClass="titulo" style="-fx-font-size: 28px;"/>
+            <Label text="Ingresa los datos del servicio de limpieza." styleClass="subtitulo"/>
+            <padding>
+                <Insets top="20.0" bottom="20.0" left="25.0" right="25.0"/>
+            </padding>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" styleClass="formulario-scroll">
+            <content>
+                <VBox spacing="15.0" styleClass="contenido">
+                    <padding>
+                        <Insets top="20.0" bottom="20.0" left="25.0" right="25.0"/>
+                    </padding>
+                    <Label text="Datos generales" styleClass="titulo-seccion"/>
+                    <GridPane hgap="15.0" vgap="12.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="30.0"/>
+                            <ColumnConstraints percentWidth="70.0"/>
+                        </columnConstraints>
+                        <Label text="Código"/>
+                        <TextField fx:id="txtCodigo" promptText="LIM-0000" GridPane.columnIndex="1"/>
+                        <Label text="Descripción" GridPane.rowIndex="1"/>
+                        <TextField fx:id="txtDescripcion" promptText="Descripción del servicio" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="Cantidad de visitas" GridPane.rowIndex="2"/>
+                        <TextField fx:id="txtCantidadVisitas" promptText="Entre 1 y 100" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="Contratante" GridPane.rowIndex="3"/>
+                        <HBox spacing="10.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                            <ComboBox fx:id="cmbContratante" promptText="Seleccionar contratante" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="btnNuevoContratante" text="+ Contratante" styleClass="btn-nuevo" mnemonicParsing="false"/>
+                        </HBox>
+                        <Label text="Tipo de limpieza" GridPane.rowIndex="4"/>
+                        <ComboBox fx:id="cmbTipo" promptText="Seleccionar tipo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    </GridPane>
+                    <VBox fx:id="boxNuevoContratante" spacing="8.0" styleClass="panel-servicio" visible="false" managed="false">
+                        <Label text="Nuevo contratante" styleClass="titulo-servicio"/>
+                        <Label text="Código"/>
+                        <TextField fx:id="txtCodigoContratante" promptText="ENT-0000"/>
+                        <Label text="Nombre"/>
+                        <TextField fx:id="txtNombreContratante" promptText="Nombre completo"/>
+                        <Label text="Correo electrónico"/>
+                        <TextField fx:id="txtCorreoContratante" promptText="correo@ejemplo.cl"/>
+                    </VBox>
+                    <VBox fx:id="boxVidrios" spacing="10.0" styleClass="panel-servicio" disable="true">
+                        <Label text="Limpieza de vidrios"
+                               styleClass="titulo-servicio"/>
+                        <HBox spacing="15.0">
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <Label text="Metros cuadrados"/>
+                                <TextField fx:id="txtMetrosCuadrados"
+                                           promptText="Entre 1 y 500"/>
+                            </VBox>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <Label text="Tipo de acceso"/>
+                                <ComboBox fx:id="cmbAcceso" promptText="Seleccionar acceso" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                    <VBox fx:id="boxTapices" spacing="10.0" styleClass="panel-servicio" disable="true">
+                        <Label text="Limpieza de tapices" styleClass="titulo-servicio"/>
+                        <HBox spacing="15.0">
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <Label text="Material"/>
+                                <ComboBox fx:id="cmbMaterial" promptText="Seleccionar material" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                <Label text="Tratamiento"/>
+                                <ComboBox fx:id="cmbTratamiento" promptText="Seleccionar tratamiento" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                    <Label text="Estado inicial: Pendiente" styleClass="estado-inicial"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+    <bottom>
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" styleClass="btn-editar"/>
+            <Button fx:id="btnGuardar" mnemonicParsing="false" text="Guardar" styleClass="btn-nuevo"/>
+            <padding>
+                <Insets top="15.0" bottom="20.0" left="25.0" right="25.0"/>
+            </padding>
+        </HBox>
+    </bottom>
+</BorderPane>
