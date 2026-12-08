@@ -78,7 +78,12 @@
                             </VBox>
                         </HBox>
                     </VBox>
-                    <Label text="Estado inicial: Pendiente" styleClass="estado-inicial"/>
+                    <HBox spacing="15.0" alignment="CENTER_LEFT">
+                    <Label text="Estado"/>
+                    <ComboBox fx:id="cmbEstado"
+                              prefWidth="200.0"
+                              disable="true"/>
+                </HBox>
                 </VBox>
             </content>
         </ScrollPane>

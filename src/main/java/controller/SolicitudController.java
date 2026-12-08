@@ -15,6 +15,8 @@ import dao.PersistenciaException;
 
 public class SolicitudController {
     private RutaLimpiaRepository repository;
+    private OrdenLimpieza ordenOriginal;
+
     // Datos generales de la solicitud
     @FXML
     private TextField txtCodigo;
@@ -27,6 +29,9 @@ public class SolicitudController {
 
     @FXML
     private ComboBox<String> cmbTipo;
+
+    @FXML
+    private ComboBox<String> cmbEstado;
 
     // Datos del contratante nuevo
     @FXML
@@ -80,6 +85,8 @@ public class SolicitudController {
         cmbAcceso.getItems().addAll("normal", "especial");
         cmbMaterial.getItems().addAll("tela", "cuero");
         cmbTratamiento.getItems().addAll("normal", "profundo");
+        cmbEstado.getItems().addAll("Pendiente", "En proceso", "Finalizada");
+        cmbEstado.setValue("Pendiente");
     }
 
     @FXML
@@ -128,6 +135,10 @@ public class SolicitudController {
             int cantidadVisitas = Integer.parseInt(
                     txtCantidadVisitas.getText().trim()
             );
+            if (cantidadVisitas < 1 || cantidadVisitas > 100) {
+                mostrarError("La cantidad de visitas debe estar entre 1 y 100.");
+                return;
+            }
 
             double metrosCuadrados = 0;
 
@@ -135,6 +146,11 @@ public class SolicitudController {
                 metrosCuadrados = Double.parseDouble(
                         txtMetrosCuadrados.getText().trim()
                 );
+            }
+
+            if (!(metrosCuadrados >= 1 && metrosCuadrados <= 500)) {
+                mostrarError("Los metros cuadrados deben estar entre 1 y 500.");
+                return;
             }
 
             // OBTENER O CREAR CONTRATANTE
@@ -151,6 +167,7 @@ public class SolicitudController {
             }
 
             // CREAR LA ORDEN SEGÚN EL TIPO DE LIMPIEZA
+            String estado = cmbEstado.getValue();
             OrdenLimpieza orden;
 
             if ("Vidrios".equals(cmbTipo.getValue())){
@@ -159,7 +176,7 @@ public class SolicitudController {
                 txtCodigo.getText().trim(),
                 txtDescripcion.getText().trim(),
                 cantidadVisitas,
-                "Pendiente",
+                estado,
                 contratante,
                 metrosCuadrados,
                 cmbAcceso.getValue()
@@ -169,7 +186,7 @@ public class SolicitudController {
                   txtCodigo.getText().trim(),
                   txtDescripcion.getText().trim(),
                   cantidadVisitas,
-                  "Pendiente",
+                  estado,
                   contratante,
                   cmbMaterial.getValue(),
                   cmbTratamiento.getValue()
@@ -177,10 +194,20 @@ public class SolicitudController {
             }
 
             // GUARDAR MEDIANTE EL REPOSITORY
+            repository.cargar();
+
+            if (ordenOriginal == null && repository.existeCodigo(orden.getCodigo())) {
+                mostrarError("El código de la solicitud ya existe.");
+                return;
+            }
             if (boxNuevoContratante.isVisible()){
                 repository.agregar(contratante);
             }
-            repository.agregar(orden);
+            if (ordenOriginal == null) {
+                repository.agregar(orden);
+            } else {
+                repository.modificar(ordenOriginal.getCodigo(), orden);
+            }
 
             // CERRAR EL FORMULARIO
             cancelar();
@@ -282,6 +309,52 @@ public class SolicitudController {
     public void setRepository(RutaLimpiaRepository repository){
         this.repository = repository;
         cmbContratante.getItems().setAll(repository.obtenerContratantes());
+    }
+
+    public void cargarOrden(OrdenLimpieza orden) {
+        //carga datos
+        this.ordenOriginal = orden;
+        txtCodigo.setText(orden.getCodigo());
+        txtDescripcion.setText(orden.getDescripcion());
+        txtCantidadVisitas.setText(
+                String.valueOf(orden.getCantidadVisitas())
+        );
+
+        // bloquear campos
+        txtCodigo.setEditable(false);
+        cmbTipo.setDisable(true);
+        btnGuardar.setText("Guardar cambios");
+        // seleccionar contratante
+        for (Contratante c : cmbContratante.getItems()) {
+
+            if (c.getCodigo().equals(orden.getContratante().getCodigo())) {
+                cmbContratante.setValue(c);
+                break;
+
+            }
+        }
+        // cargar datos específicos
+        if (orden instanceof LimpiezaVidrios) {
+
+            LimpiezaVidrios v = (LimpiezaVidrios) orden;
+
+            cmbTipo.setValue("Vidrios");
+
+            txtMetrosCuadrados.setText(
+                    String.valueOf(v.getMetrosCuadrados())
+            );
+            cmbAcceso.setValue(v.getAcceso());
+        } else if (orden instanceof LimpiezaTapices) {
+
+            LimpiezaTapices t = (LimpiezaTapices) orden;
+            cmbTipo.setValue("Tapices");
+            cmbMaterial.setValue(t.getMaterial());
+            cmbTratamiento.setValue(t.getTratamiento());
+        }
+        seleccionarTipo();
+        cmbEstado.setValue(orden.getEstado());
+        cmbEstado.setDisable(false);
+        btnGuardar.setText("Guardar cambios");
     }
 
 
