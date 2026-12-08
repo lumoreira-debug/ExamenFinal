@@ -17,7 +17,7 @@ public abstract class OrdenLimpieza {
         this.codigo = codigo;
         this.descripcion = descripcion;
         this.cantidadVisitas = cantidadVisitas;
-        this.estado = "Pendiente";
+        setEstado(estado);
         this.contratante = contratante;
     }
 
@@ -61,7 +61,7 @@ public abstract class OrdenLimpieza {
         }
         if (!estado.equals("Pendiente")&&
                 !estado.equals("En proceso")&&
-                !estado.equals("Finalizado")){
+                !estado.equals("Finalizada")){
             throw new IllegalArgumentException("El estado ingresado no es valido.");
         }
         this.estado = estado;
