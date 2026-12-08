@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="680.0" prefWidth="750.0" stylesheets="@../css/estilos.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane prefHeight="680.0" prefWidth="750.0" stylesheets="@../css/estilos.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.SolicitudController">
     <top>
         <VBox spacing="5.0" styleClass="encabezado">
             <Label text="Nueva solicitud" styleClass="titulo" style="-fx-font-size: 28px;"/>
@@ -36,10 +36,10 @@
                         <Label text="Contratante" GridPane.rowIndex="3"/>
                         <HBox spacing="10.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="3">
                             <ComboBox fx:id="cmbContratante" promptText="Seleccionar contratante" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="btnNuevoContratante" text="+ Contratante" styleClass="btn-nuevo" mnemonicParsing="false"/>
+                            <Button fx:id="btnNuevoContratante" text="+ Contratante" styleClass="btn-nuevo" mnemonicParsing="false" onAction="#nuevoContratante"/>
                         </HBox>
                         <Label text="Tipo de limpieza" GridPane.rowIndex="4"/>
-                        <ComboBox fx:id="cmbTipo" promptText="Seleccionar tipo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <ComboBox fx:id="cmbTipo" promptText="Seleccionar tipo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="4" onAction="#seleccionarTipo"/>
                     </GridPane>
                     <VBox fx:id="boxNuevoContratante" spacing="8.0" styleClass="panel-servicio" visible="false" managed="false">
                         <Label text="Nuevo contratante" styleClass="titulo-servicio"/>
@@ -85,8 +85,8 @@
     </center>
     <bottom>
         <HBox spacing="10.0" alignment="CENTER_RIGHT">
-            <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" styleClass="btn-editar"/>
-            <Button fx:id="btnGuardar" mnemonicParsing="false" text="Guardar" styleClass="btn-nuevo"/>
+            <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" styleClass="btn-editar" onAction="#cancelar"/>
+            <Button fx:id="btnGuardar" mnemonicParsing="false" text="Guardar" styleClass="btn-nuevo" onAction="#guardar"/>
             <padding>
                 <Insets top="15.0" bottom="20.0" left="25.0" right="25.0"/>
             </padding>
