@@ -4,9 +4,17 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 import model.Contratante;
+import model.OrdenLimpieza;
+import model.LimpiezaVidrios;
+import model.LimpiezaTapices;
+import repository.RutaLimpiaRepository;
+
+import dao.PersistenciaException;
 
 public class SolicitudController {
+    private RutaLimpiaRepository repository;
     // Datos generales de la solicitud
     @FXML
     private TextField txtCodigo;
@@ -116,13 +124,74 @@ public class SolicitudController {
             return;
         }
 
-        //obtener o crear el contratante
+        try {
+            int cantidadVisitas = Integer.parseInt(
+                    txtCantidadVisitas.getText().trim()
+            );
 
-        // crear la orden según el tipo de limpieza
+            double metrosCuadrados = 0;
 
-        // guardar mediante el repository
+            if ("Vidrios".equals(cmbTipo.getValue())){
+                metrosCuadrados = Double.parseDouble(
+                        txtMetrosCuadrados.getText().trim()
+                );
+            }
 
-        // cerrar el formulario si se guardó correctamente
+            // OBTENER O CREAR CONTRATANTE
+            Contratante contratante;
+
+            if (boxNuevoContratante.isVisible()){
+                contratante = new Contratante(txtCodigoContratante.getText().trim(),
+                        txtNombreContratante.getText().trim(),
+                        txtCorreoContratante.getText().trim()
+                );
+
+            }else {
+                contratante = cmbContratante.getValue();
+            }
+
+            // CREAR LA ORDEN SEGÚN EL TIPO DE LIMPIEZA
+            OrdenLimpieza orden;
+
+            if ("Vidrios".equals(cmbTipo.getValue())){
+
+                orden = new LimpiezaVidrios(
+                txtCodigo.getText().trim(),
+                txtDescripcion.getText().trim(),
+                cantidadVisitas,
+                "Pendiente",
+                contratante,
+                metrosCuadrados,
+                cmbAcceso.getValue()
+                );
+            }else {
+                orden = new LimpiezaTapices(
+                  txtCodigo.getText().trim(),
+                  txtDescripcion.getText().trim(),
+                  cantidadVisitas,
+                  "Pendiente",
+                  contratante,
+                  cmbMaterial.getValue(),
+                  cmbTratamiento.getValue()
+                );
+            }
+
+            // GUARDAR MEDIANTE EL REPOSITORY
+            if (boxNuevoContratante.isVisible()){
+                repository.agregar(contratante);
+            }
+            repository.agregar(orden);
+
+            // CERRAR EL FORMULARIO
+            cancelar();
+
+        }catch (NumberFormatException e){
+            mostrarError("La cantidad de visitas y los metros cuadrados deben ser números válidos.");
+        }catch (IllegalArgumentException e){
+            mostrarError(e.getMessage());
+        }catch (PersistenciaException e){
+            mostrarError(e.getMessage());
+        }
 
     }
 
@@ -197,7 +266,7 @@ public class SolicitudController {
                 return false;
             }
 
-            if (txtCodigoContratante.getText().trim().isEmpty()){
+            if (txtCorreoContratante.getText().trim().isEmpty()){
                 mostrarError("Debe ingresar el correo del contratante.");
                 return false;
             }
@@ -208,6 +277,11 @@ public class SolicitudController {
             }
         }
         return true;
+    }
+
+    public void setRepository(RutaLimpiaRepository repository){
+        this.repository = repository;
+        cmbContratante.getItems().setAll(repository.obtenerContratantes());
     }
 
 
