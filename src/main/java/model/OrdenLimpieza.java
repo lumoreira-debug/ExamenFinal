@@ -79,9 +79,4 @@ public abstract class OrdenLimpieza {
     }
 
     public abstract double calcularValor();
-    public abstract String getTipo();
-    public abstract double getMetrosCuadrados();
-    public abstract String getAcceso();
-    public abstract String getMaterial();
-    public abstract String getTratamiento();
 }
