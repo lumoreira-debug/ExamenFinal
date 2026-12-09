@@ -5,6 +5,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import model.LimiteSolicitudesException;
 import model.Contratante;
 import model.OrdenLimpieza;
 import model.LimpiezaVidrios;
@@ -101,12 +102,13 @@ public class SolicitudController {
         if (boxNuevoContratante.isVisible()){
             boxNuevoContratante.setVisible(false);
             boxNuevoContratante.setManaged(false);
-
             btnNuevoContratante.setText("+ Contratante");
+            cmbContratante.setDisable(false);
         }else {
             boxNuevoContratante.setVisible(true);
             boxNuevoContratante.setManaged(true);
             btnNuevoContratante.setText("Cancelar registro");
+            cmbContratante.setDisable(true);
         }
     }
 
@@ -218,6 +220,8 @@ public class SolicitudController {
         }catch (IllegalArgumentException e){
             mostrarError(e.getMessage());
         }catch (PersistenciaException e){
+            mostrarError(e.getMessage());
+        }catch (LimiteSolicitudesException e) {
             mostrarError(e.getMessage());
         }
 
