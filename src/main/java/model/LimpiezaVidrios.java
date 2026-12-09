@@ -44,6 +44,10 @@ public final class LimpiezaVidrios extends OrdenLimpieza implements Resumen{
             return this.getCantidadVisitas() *
                     this.getMetrosCuadrados()* 50;
         }
+        if (this.getAcceso().equals("especial")){
+            return this.getCantidadVisitas() *
+                    this.getMetrosCuadrados()* 150;
+        }
         return 0;
     }
 

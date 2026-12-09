@@ -146,12 +146,13 @@ public class SolicitudController {
                 metrosCuadrados = Double.parseDouble(
                         txtMetrosCuadrados.getText().trim()
                 );
+                if (!(metrosCuadrados >= 1 && metrosCuadrados <= 500)) {
+                    mostrarError("Los metros cuadrados deben estar entre 1 y 500.");
+                    return;
+                }
             }
 
-            if (!(metrosCuadrados >= 1 && metrosCuadrados <= 500)) {
-                mostrarError("Los metros cuadrados deben estar entre 1 y 500.");
-                return;
-            }
+
 
             // OBTENER O CREAR CONTRATANTE
             Contratante contratante;
@@ -356,6 +357,4 @@ public class SolicitudController {
         cmbEstado.setDisable(false);
         btnGuardar.setText("Guardar cambios");
     }
-
-
 }
