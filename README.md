@@ -7,7 +7,7 @@ Examen final de desarrollo orientado a objetos.
 
 RutaLimpia es una aplicación de escritorio orientada a la gestión de solicitudes de servicios de limpieza especializada, específicamente limpieza de vidrios y limpieza de tapices.
 
-El sistema permitirá registrar contratantes, administrar órdenes de limpieza, controlar sus estados y calcular automáticamente el valor de cada servicio según sus características.
+El sistema permite registrar contratantes, administrar órdenes de limpieza, controlar sus estados y calcular automáticamente el valor de cada servicio según sus características.
 
 El proyecto busca aplicar los conocimientos adquiridos durante el semestre en programación orientada a objetos, arquitectura MVC, persistencia de datos y diseño de bases de datos relacionales.
 
@@ -41,7 +41,19 @@ Esta arquitectura permite separar las responsabilidades de cada componente, faci
 - **DAO:** gestiona el acceso y la persistencia de los datos.
 - **Conexión:** centraliza los parámetros de acceso a MySQL mediante JDBC y proporciona métodos de apertura y cierre de conexiones.
 
-Los controladores deberán comunicarse exclusivamente con el Repository para realizar operaciones de negocio y persistencia, sin acceder directamente a los DAO ni ejecutar instrucciones SQL.
+Los controladores se comunican exclusivamente con el Repository para realizar operaciones de negocio y persistencia, sin acceder directamente a los DAO ni ejecutar instrucciones SQL.
+
+La clase `App.java` inicializa el Repository con las implementaciones DAO de MySQL y lo entrega al controlador principal. Ambos controladores utilizan la misma instancia del Repository.
+
+El `MainController` administra la tabla de solicitudes, la búsqueda en tiempo real, la apertura del formulario y la eliminación de registros.
+
+El `SolicitudController` se encarga del registro y la edición de solicitudes, la selección o creación de contratantes y la validación de los datos ingresados.
+
+El flujo de las operaciones es el siguiente:
+
+Vista FXML → Controlador → Repository → DAO → Base de datos MySQL.
+
+Una vez realizada la operación de persistencia, se actualiza la información presentada en la tabla.
 
 ## 4. Estructura del proyecto
 
@@ -56,15 +68,27 @@ Los controladores deberán comunicarse exclusivamente con el Repository para rea
     │   └── main/
     │       ├── java/
     │       │   ├── app/
+    │       │   │   └── App.java
     │       │   ├── conexion/
     │       │   │   └── ConexionBD.java
     │       │   ├── controller/
+    │       │   │   ├── MainController.java
+    │       │   │   └── SolicitudController.java
     │       │   ├── dao/
+    │       │   │   ├── ContratanteDao.java
+    │       │   │   ├── ContratanteMySQLDAO.java
+    │       │   │   ├── OrdenLimpiezaDAO.java
+    │       │   │   ├── OrdenLimpiezaMySQLDAO.java
+    │       │   │   └── PersistenciaException.java
     │       │   ├── model/
     │       │   └── repository/
+    │       │       └── RutaLimpiaRepository.java
     │       └── resources/
     │           ├── view/
+    │           │   ├── main-view.fxml
+    │           │   └── solicitud.fxml
     │           └── css/
+    │               └── estilos.css
     ├── pom.xml
     ├── .gitignore
     └── README.md
@@ -176,17 +200,21 @@ La implementación de la base de datos incorpora las siguientes restricciones:
 
 Las claves foráneas impiden eliminar registros que tengan otros registros asociados.
 
-Para eliminar una orden de limpieza, el DAO deberá eliminar primero el registro de su tabla especializada y luego el registro de orden_limpieza.
+Para eliminar una orden de limpieza, el DAO elimina primero el registro de su tabla especializada y luego el registro de orden_limpieza.
 
-Ambas operaciones deberán realizarse en una misma transacción para mantener la integridad de los datos.
+Ambas operaciones se realizan en una misma transacción para mantener la integridad de los datos.
 
 ### 7.1. Validaciones en Java
 
-Las restricciones SQL se complementarán con las validaciones del modelo y de la persistencia en Java:
+Las restricciones SQL se complementan con las validaciones implementadas en el formulario, el modelo y el Repository de Java:
 
 - Formato completo de los códigos ENT-0000 y LIM-0000.
 - Formato del correo electrónico.
+- Unicidad de los códigos de contratantes y solicitudes.
 - Campos obligatorios que no estén vacíos ni contengan solo espacios.
+- Cantidad de visitas entre 1 y 100.
+- Superficie de limpieza de vidrios entre 1 y 500 metros cuadrados.
+- Selección de acceso, material y tratamiento según el tipo de servicio.
 - Código de la orden inmutable después del registro.
 - Estado inicial Pendiente para las solicitudes nuevas.
 - Máximo de cinco solicitudes por contratante, según la variante R2.
@@ -194,21 +222,23 @@ Las restricciones SQL se complementarán con las validaciones del modelo y de la
 
 La base de datos verifica la longitud en bytes de los códigos mediante LENGTH y su unicidad mediante PRIMARY KEY, pero no comprueba por sí sola el formato completo de los códigos ni del correo electrónico.
 
-Las reglas de negocio y las operaciones que afectan a varias tablas deberán garantizarse desde Java y la persistencia.
+Las reglas de negocio y las operaciones que afectan a varias tablas se gestionan desde Java y la persistencia.
 
 ## 8. Reglas de negocio
 
 ### 8.1. Variante R2
 
-Cada contratante podrá tener un máximo de cinco solicitudes de limpieza en total.
+Cada contratante puede tener un máximo de cinco solicitudes de limpieza en total.
 
-Las órdenes pendientes, en proceso y finalizadas serán consideradas dentro de este límite.
+Las órdenes pendientes, en proceso y finalizadas se consideran dentro de este límite.
 
-Cuando se intente superar la cantidad permitida, el sistema deberá rechazar la operación mediante una excepción descriptiva.
+El Repository comprueba la cantidad de solicitudes asociadas al contratante al registrar una orden y al modificar su contratante.
+
+Cuando se intenta superar la cantidad permitida, rechaza la operación mediante una excepción descriptiva.
 
 ### 8.2. Limpieza de vidrios
 
-El valor del servicio se calculará considerando la cantidad de visitas, los metros cuadrados y el tipo de acceso.
+El valor del servicio se calcula considerando la cantidad de visitas, los metros cuadrados y el tipo de acceso.
 
 | Acceso | Tarifa por metro cuadrado |
 |---|---:|
@@ -221,7 +251,7 @@ Valor = cantidad de visitas × metros cuadrados × tarifa
 
 ### 8.3. Limpieza de tapices
 
-El valor del servicio se calculará considerando la cantidad de visitas, el material y el tratamiento seleccionado.
+El valor del servicio se calcula considerando la cantidad de visitas, el material y el tratamiento seleccionado.
 
 | Material | Tarifa |
 |---|---:|
@@ -236,6 +266,12 @@ El valor del servicio se calculará considerando la cantidad de visitas, el mate
 **Fórmula:**
 
 Valor = cantidad de visitas × (tarifa del material + recargo)
+
+### 8.4. Variante I1
+
+Se implementó un tema visual propio mediante la hoja de estilos `estilos.css`, utilizando una paleta de colores acorde al contexto de los servicios de limpieza de RutaLimpia.
+
+La hoja de estilos se aplica tanto a la ventana principal como al formulario de solicitudes.
 
 ## 9. Implementación de la base de datos
 
@@ -271,7 +307,7 @@ El usuario `alumno_java_rutalimpia` cuenta con los permisos necesarios para real
 | UPDATE | Actualizar registros |
 | DELETE | Eliminar registros |
 
-Este usuario se utilizará exclusivamente para la conexión de la aplicación con MySQL.
+Este usuario se utiliza exclusivamente para la conexión de la aplicación con MySQL.
 
 La creación y modificación de las tablas se realiza mediante una conexión administrativa.
 
@@ -298,9 +334,9 @@ Se implementaron los siguientes métodos:
 
 Ambos métodos declaran SQLException para permitir la gestión de excepciones relacionadas con la base de datos.
 
-Los DAO deberán liberar los recursos Connection, PreparedStatement y ResultSet al finalizar cada operación.
+Los DAO utilizan try-with-resources para liberar los recursos Connection, PreparedStatement y ResultSet al finalizar las operaciones correspondientes.
 
-Las pruebas de apertura y cierre de la conexión JDBC y su integración con los DAO se encuentran pendientes.
+La integración con los DAO se encuentra implementada. Se comprobó la conexión con MySQL al iniciar la aplicación y realizar operaciones de consulta, registro, actualización y eliminación.
 
 Las credenciales reales deben mantenerse fuera del repositorio. Los archivos publicados deben contener únicamente valores de ejemplo para la contraseña, que cada integrante configurará localmente.
 
@@ -315,7 +351,7 @@ La base de datos contiene inicialmente tres contratantes y seis órdenes de limp
 | limpieza_vidrios | 3 |
 | limpieza_tapices | 3 |
 
-La distribución de las solicitudes es la siguiente:
+La distribución inicial de las solicitudes es la siguiente:
 
 | Contratante | Código | Cantidad de solicitudes |
 |---|---|---:|
@@ -324,6 +360,37 @@ La distribución de las solicitudes es la siguiente:
 | Valentina Soto | ENT-0003 | 0 |
 
 Los registros fueron diseñados para facilitar las pruebas de los distintos servicios, estados y de la variante R2.
+
+### 9.5. Implementación de DAO y Repository
+
+La persistencia de los datos se realiza exclusivamente mediante MySQL. Las implementaciones anteriores basadas en archivos JSON fueron eliminadas del proyecto.
+
+| Clase o interfaz | Responsabilidad |
+|---|---|
+| ContratanteDao | Define el contrato de persistencia de contratantes. |
+| ContratanteMySQLDAO | Implementa las operaciones CRUD de contratantes mediante JDBC. |
+| OrdenLimpiezaDAO | Define el contrato de persistencia de solicitudes. |
+| OrdenLimpiezaMySQLDAO | Implementa las operaciones CRUD de solicitudes y sus especializaciones mediante JDBC. |
+| RutaLimpiaRepository | Centraliza las operaciones y aplica las reglas de negocio. |
+| PersistenciaException | Permite comunicar errores relacionados con la persistencia. |
+
+Las operaciones SQL utilizan PreparedStatement para asignar los parámetros de las consultas.
+
+Las inserciones, actualizaciones y eliminaciones de órdenes que afectan a la tabla principal y sus tablas especializadas se realizan mediante transacciones, utilizando commit cuando la operación se completa y rollback cuando ocurre un error.
+
+### 9.6. Ejecución de la aplicación
+
+Para ejecutar RutaLimpia se requiere tener instalado Java 21, Maven y MySQL, además de haber realizado la configuración indicada en la sección 9.1.
+
+Desde la carpeta raíz del proyecto, donde se encuentra el archivo `pom.xml`, ejecutar:
+
+```bash
+mvn clean javafx:run
+```
+
+Al iniciar la aplicación, se recuperan los contratantes y las solicitudes almacenadas en MySQL.
+
+La ventana principal muestra el código, tipo de limpieza, contratante, estado y valor calculado de cada solicitud.
 
 ## 10. Trabajo colaborativo
 
@@ -337,7 +404,7 @@ El desarrollo del proyecto se organiza mediante ramas independientes de Git.
 
 Cada integrante trabaja desde su respectiva rama, realizando commits descriptivos que permitan identificar los cambios efectuados durante el desarrollo.
 
-Los avances se integrarán de manera coordinada en la rama main.
+Los avances se integran de manera coordinada en la rama main.
 
 ## 11. Estado del proyecto
 
@@ -355,13 +422,34 @@ Los avances se integrarán de manera coordinada en la rama main.
 - [x] Creación de la clase ConexionBD.
 - [x] Implementación del método de apertura de conexión.
 - [x] Implementación del método de cierre de conexión.
-- [ ] Pruebas completas de integridad.
-- [ ] Pruebas de apertura y cierre de la conexión JDBC.
-- [ ] Integración del modelo Java.
-- [ ] Implementación de los DAO concretos.
-- [ ] Implementación del Repository.
-- [ ] Integración de la conexión JDBC con los DAO.
-- [ ] Implementación de la regla R2.
-- [ ] Desarrollo de interfaces gráficas.
-- [ ] Implementación del tema visual correspondiente a la variante I1.
-- [ ] Pruebas generales del sistema.
+- [x] Integración del modelo Java.
+- [x] Implementación de los DAO concretos.
+- [x] Implementación del Repository.
+- [x] Integración de la conexión JDBC con los DAO.
+- [x] Implementación de la regla R2.
+- [x] Desarrollo de interfaces gráficas.
+- [x] Implementación del MainController.
+- [x] Implementación del SolicitudController.
+- [x] Implementación del tema visual correspondiente a la variante I1.
+- [x] Integración de la aplicación con MySQL.
+- [x] Eliminación de los DAO de archivos JSON.
+- [x] Implementación de las validaciones de los formularios.
+
+### 11.1. Pruebas de funcionamiento
+
+- [x] Compilación y ejecución de la aplicación.
+- [x] Recuperación de las solicitudes almacenadas en MySQL.
+- [x] Cálculo del valor de los servicios de vidrios y tapices.
+- [x] Búsqueda en tiempo real por nombre del contratante.
+- [x] Registro de solicitudes de ambos tipos de limpieza.
+- [x] Registro de nuevos contratantes desde el formulario.
+- [x] Edición de solicitudes y actualización de la tabla.
+- [x] Eliminación de solicitudes con confirmación.
+- [x] Cancelación de una edición sin modificar los datos.
+- [ ] Verificación de la búsqueda por código.
+- [ ] Verificación final de las validaciones de campos, códigos y correo electrónico.
+- [ ] Verificación final de códigos duplicados y del límite de cinco solicitudes (R2).
+- [ ] Comprobación de la recuperación de los cambios después de cerrar y volver a abrir la aplicación.
+- [ ] Pruebas completas de integridad, cierre de recursos y manejo de errores de persistencia.
+
+Las funcionalidades principales se encuentran integradas y operativas. Las validaciones incorporadas recientemente y los casos de error requieren una última revisión antes de la entrega.

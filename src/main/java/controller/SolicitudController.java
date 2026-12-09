@@ -236,6 +236,10 @@ public class SolicitudController {
             mostrarError("Debe ingresar el código de la solicitud.");
             return false;
         }
+        if (!txtCodigo.getText().trim().matches("LIM-\\d{4}")){
+            mostrarError("El código debe tener el formato LIM- seguido de 4 dígitos (ejemplo: LIM-0001).");
+            return false;
+        }
 
         if (txtDescripcion.getText().trim().isEmpty()){
             mostrarError("Debe ingresar una descripción.");
@@ -288,6 +292,10 @@ public class SolicitudController {
                 mostrarError("Debe ingresar el código del contratante.");
                 return false;
             }
+            if (!txtCodigoContratante.getText().trim().matches("ENT-[0-9]{4}")){
+                mostrarError("El código del contratante debe tener el formato ENT- seguido de 4 dígitos (ejemplo: ENT-0001).");
+                return false;
+            }
 
             if (txtNombreContratante.getText().trim().isEmpty()){
                 mostrarError("Debe ingresar el nombre del contratante.");
@@ -296,6 +304,10 @@ public class SolicitudController {
 
             if (txtCorreoContratante.getText().trim().isEmpty()){
                 mostrarError("Debe ingresar el correo del contratante.");
+                return false;
+            }
+            if (!txtCorreoContratante.getText().trim().matches("[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}")){
+                mostrarError("El correo no es válido. Debe tener el formato correo@ejemplo.com");
                 return false;
             }
         }else {
