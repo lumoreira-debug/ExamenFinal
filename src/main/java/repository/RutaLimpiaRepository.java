@@ -83,7 +83,7 @@ public class RutaLimpiaRepository {
         if (!existeContratante(v.getContratante().getCodigo()))
             throw new IllegalArgumentException("El contratante no existe");
         if (contarSolicitudes(v.getContratante().getCodigo())>=5)
-            throw new IllegalArgumentException("El contratante tiene un maximo de 5 solicitudes");
+            throw new LimiteSolicitudesException("El contratante tiene un máximo de 5 solicitudes");
         if (!v.getEstado().equals("Pendiente"))
             throw new IllegalArgumentException("La orden debe comenzar en estado Pendiente");
 
@@ -119,7 +119,7 @@ public class RutaLimpiaRepository {
                 nuevo.getContratante().getCodigo())) {
 
             if (contarSolicitudes(nuevo.getContratante().getCodigo())>=5)
-                throw new IllegalArgumentException("El contratante tiene un maximo de cinco solicitudes");
+                throw new LimiteSolicitudesException("El contratante tiene un máximo de 5 solicitudes");
         }
         ArrayList<OrdenLimpieza> copia= new ArrayList<OrdenLimpieza>(ordenes);
 
