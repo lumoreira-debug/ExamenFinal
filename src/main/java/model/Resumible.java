@@ -1,5 +1,5 @@
 package model;
 
-public interface Resumen {
+public interface Resumible {
     public abstract String obtenerResumen();
 }
