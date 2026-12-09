@@ -1,6 +1,6 @@
 package model;
 
-public final class LimpiezaVidrios extends OrdenLimpieza implements Resumen{
+public final class LimpiezaVidrios extends OrdenLimpieza implements Resumible {
 
     private double metrosCuadrados;
     private String acceso;
@@ -54,13 +54,13 @@ public final class LimpiezaVidrios extends OrdenLimpieza implements Resumen{
     @Override
     public String obtenerResumen() {
         return "Codigo: " + this.getCodigo()+
-                "Descripcion: " + this.getDescripcion()+
-                "Oontratante: " + this.getContratante().getNombre()+
-                "Cantidad de visitas: " + this.getCantidadVisitas()+
-                "Metros cuadrados: " + this.getMetrosCuadrados()+
-                "Acceso: " + this.getAcceso()+
-                "Estado: " + this.getEstado()+
-                "Valor total: $" + this.calcularValor();
+                "\nDescripcion: " + this.getDescripcion()+
+                "\nContratante: " + this.getContratante().getNombre()+
+                "\nCantidad de visitas: " + this.getCantidadVisitas()+
+                "\nMetros cuadrados: " + this.getMetrosCuadrados()+
+                "\nAcceso: " + this.getAcceso()+
+                "\nEstado: " + this.getEstado()+
+                "\nValor total: $" + this.calcularValor();
     }
 
 
