@@ -21,9 +21,6 @@ public abstract class OrdenLimpieza {
         this.contratante = contratante;
     }
 
-    public OrdenLimpieza(String codigo, String descripcion, int cantidadVisitas, Contratante contratante) {
-        this("No info", "No info", 0, "No info", new Contratante());
-    }
 
     public String getCodigo() {
         return codigo;
