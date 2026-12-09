@@ -1,6 +1,6 @@
 package model;
 
-public final class LimpiezaTapices extends OrdenLimpieza implements Resumen {
+public final class LimpiezaTapices extends OrdenLimpieza implements Resumible {
 
     private String material;
     private String tratamiento;
@@ -17,11 +17,6 @@ public final class LimpiezaTapices extends OrdenLimpieza implements Resumen {
         this.tratamiento = tratamiento;
     }
 
-    public LimpiezaTapices(String codigo, String descripcion, int cantidadVisitas, Contratante contratante) {
-        super(codigo, descripcion, cantidadVisitas, contratante);
-        this.material = "No info";
-        this.tratamiento = "No info";
-    }
 
     public String getMaterial() {
         return material;
@@ -71,12 +66,12 @@ public final class LimpiezaTapices extends OrdenLimpieza implements Resumen {
     @Override
     public String obtenerResumen() {
         return "Codigo: " + this.getCodigo()+
-                "Descripcion: " + this.getDescripcion()+
-                "Oontratante: " + this.getContratante().getNombre()+
-                "Cantidad de visitas: " + this.getCantidadVisitas()+
-                "Material: " + this.getMaterial()+
-                "Tratamiento: " + this.getTratamiento()+
-                "Estado: " + this.getEstado()+
-                "Valor total: $" + this.calcularValor();
+                "\nDescripcion: " + this.getDescripcion()+
+                "\nContratante: " + this.getContratante().getNombre()+
+                "\nCantidad de visitas: " + this.getCantidadVisitas()+
+                "\nMaterial: " + this.getMaterial()+
+                "\nTratamiento: " + this.getTratamiento()+
+                "\nEstado: " + this.getEstado()+
+                "\nValor total: $" + this.calcularValor();
     }
 }
